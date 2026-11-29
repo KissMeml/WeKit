@@ -994,6 +994,11 @@
     <string name="feature_hide_module_from_app_list_description">Prevent WeChat from querying module installation status without affecting module functionality (experimental)</string>
     <string name="feature_link_external_app_jump_name">Open links with system apps</string>
     <string name="feature_link_external_app_jump_description">A dialog box is displayed when opening a link or card link, which can be opened directly using the system open method.\nIf you want to jump to a third-party application, you must first enable "Open supported web links in this application" in the corresponding application settings.</string>
+    <string name="feature_open_links_in_system_browser_name">System browser</string>
+    <string name="feature_open_links_in_system_browser_description">A tribute to the classic "Screw your built-in browser" module: links are opened with the system browser (as a Custom Tab) instead of WeChat\'s built-in WebView. WeChat\'s own domains still open inside WeChat.</string>
+    <string name="feature_format_share_code_messages_name">Format share codes</string>
+    <string name="feature_format_share_code_messages_description">Reformat share codes (e.g. Taobao passwords) shared from other apps into a readable title with the raw link</string>
+    <string name="chat_share_code_parse_failed">Failed to parse</string>
     <string name="feature_auto_like_sports_rank_name">Automatically like sports rankings</string>
     <string name="feature_auto_like_sports_rank_description">Automatically like eligible friends after receiving a new WeChat Sports ranking</string>
     <string name="feature_modify_sports_step_count_name">Modify WeChat Sports step count</string>

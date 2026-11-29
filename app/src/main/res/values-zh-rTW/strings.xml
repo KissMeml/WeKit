@@ -956,6 +956,11 @@
     <string name="feature_hide_module_from_app_list_description">在不影響模塊功能的情況下防止微信查詢模塊安裝狀態 (實驗性)</string>
     <string name="feature_link_external_app_jump_name">鏈接跳轉系統打開方式</string>
     <string name="feature_link_external_app_jump_description">打開鏈接或卡片鏈接時顯示對話框, 可直接使用系統打開方式打開\n若要跳轉到第三方應用, 需先在對應應用設置中啓用「在此應用中打開支持的網頁鏈接」</string>
+    <string name="feature_open_links_in_system_browser_name">系統瀏覽器</string>
+    <string name="feature_open_links_in_system_browser_description">致敬經典模組「去你大爺的內置瀏覽器」: 點擊鏈接時直接使用系統瀏覽器 (Custom Tabs) 打開, 不再經過微信內置瀏覽器; 微信自有網域仍在微信內打開</string>
+    <string name="feature_format_share_code_messages_name">鏈接格式顯示</string>
+    <string name="feature_format_share_code_messages_description">將其他應用分享的口令進行格式化顯示</string>
+    <string name="chat_share_code_parse_failed">解析異常</string>
     <string name="feature_auto_like_sports_rank_name">運動排行榜自動點贊</string>
     <string name="feature_auto_like_sports_rank_description">收到新的微信運動排行榜後，自動爲符合條件的好友點贊</string>
     <string name="feature_modify_sports_step_count_name">修改運動步數</string>
