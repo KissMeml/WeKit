@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,12 +32,18 @@ import dev.ujhhgtg.wekit.features.core.featureCategoryComparator
 import dev.ujhhgtg.wekit.i18n.LocalWeKitLocalizedContext
 import dev.ujhhgtg.wekit.i18n.WeKitLocaleController
 import dev.ujhhgtg.wekit.preferences.WePrefs
-import dev.ujhhgtg.wekit.ui.content.m3.BaseWidget
-import dev.ujhhgtg.wekit.ui.content.m3.ExpressiveBackButton
-import dev.ujhhgtg.wekit.ui.content.m3.SegmentedColumn
-import dev.ujhhgtg.wekit.ui.content.m3.lazySegmentedItems
+import dev.ujhhgtg.wekit.ui.content.miuix.BaseWidget
+import dev.ujhhgtg.wekit.ui.content.miuix.ExpressiveBackButton
+import dev.ujhhgtg.wekit.ui.content.miuix.MiuixListScaffold
+import dev.ujhhgtg.wekit.ui.content.miuix.SegmentedColumn
+import dev.ujhhgtg.wekit.ui.content.miuix.lazySegmentedItems
 import java.text.Collator
 import java.util.Locale
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 
 /**
@@ -68,6 +69,7 @@ fun FeaturesPager(onOpenCategory: (String) -> Unit) {
     val revision = FeatureCategoryState.revision
     var query by remember { mutableStateOf("") }
     val searching = query.isNotBlank()
+    val colorScheme = MiuixTheme.colorScheme
 
     val featureNameCollator = remember(resolvedLocale) {
         Collator.getInstance(Locale.forLanguageTag(resolvedLocale.androidTag))
@@ -91,21 +93,22 @@ fun FeaturesPager(onOpenCategory: (String) -> Unit) {
     // back has dismissed the keyboard) rather than exiting the module settings.
     BackHandler(enabled = searching) { query = "" }
 
-    M3ListScaffold(title = stringResource(R.string.nav_features)) {
+    MiuixListScaffold(title = stringResource(R.string.nav_features)) {
         item {
-            OutlinedTextField(
+            TextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier
                     .padding(top = 12.dp, start = 16.dp, end = 16.dp)
                     .fillMaxWidth(),
-                label = { Text(stringResource(R.string.features_search_hint)) },
+                label = stringResource(R.string.features_search_hint),
+                useLabelAsPlaceholder = true,
                 singleLine = true,
                 leadingIcon = {
                     Icon(
                         imageVector = MaterialSymbols.Outlined.Search,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = colorScheme.onSurfaceVariantActions,
                     )
                 },
                 trailingIcon = {
@@ -114,7 +117,7 @@ fun FeaturesPager(onOpenCategory: (String) -> Unit) {
                             Icon(
                                 imageVector = MaterialSymbols.Outlined.Close,
                                 contentDescription = stringResource(R.string.features_clear_search),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = colorScheme.onSurfaceVariantActions,
                             )
                         }
                     }
@@ -134,7 +137,7 @@ fun FeaturesPager(onOpenCategory: (String) -> Unit) {
                     ) {
                         Text(
                             text = stringResource(R.string.features_no_results),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = colorScheme.onSurfaceVariantSummary,
                         )
                     }
                 }
@@ -170,7 +173,7 @@ fun FeaturesPager(onOpenCategory: (String) -> Unit) {
                                 Icon(
                                     imageVector = MaterialSymbols.Outlined.Chevron_right,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = colorScheme.onSurfaceVariantActions,
                                 )
                             },
                         )
@@ -186,7 +189,7 @@ fun FeaturesPager(onOpenCategory: (String) -> Unit) {
                                 Icon(
                                     imageVector = MaterialSymbols.Outlined.Chevron_right,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = colorScheme.onSurfaceVariantActions,
                                 )
                             },
                         )
@@ -207,7 +210,7 @@ fun FeaturesPager(onOpenCategory: (String) -> Unit) {
                                     Icon(
                                         imageVector = MaterialSymbols.Outlined.Chevron_right,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        tint = colorScheme.onSurfaceVariantActions,
                                     )
                                 },
                             )
@@ -230,6 +233,7 @@ fun CategoryDetailScreen(categoryId: String, onBack: () -> Unit) {
     val context = LocalWeKitLocalizedContext.current
     val resolvedLocale = WeKitLocaleController.resolvedLocale
     val revision = FeatureCategoryState.revision
+    val colorScheme = MiuixTheme.colorScheme
     val featureNameCollator = remember(resolvedLocale) {
         Collator.getInstance(Locale.forLanguageTag(resolvedLocale.androidTag))
     }
@@ -250,7 +254,7 @@ fun CategoryDetailScreen(categoryId: String, onBack: () -> Unit) {
         }
     }
 
-    M3ListScaffold(
+    MiuixListScaffold(
         title = stringResource(featureCategoryTitleRes(categoryId)),
         navigationIcon = { ExpressiveBackButton(onClick = onBack) },
     ) {
@@ -264,7 +268,7 @@ fun CategoryDetailScreen(categoryId: String, onBack: () -> Unit) {
                 ) {
                     Text(
                         text = stringResource(R.string.features_category_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = colorScheme.onSurfaceVariantSummary,
                     )
                 }
             }

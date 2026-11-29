@@ -12,12 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,14 +39,21 @@ import dev.ujhhgtg.wekit.extensions.PythonRuntimePack
 import dev.ujhhgtg.wekit.i18n.LocaleResourceMode
 import dev.ujhhgtg.wekit.i18n.LocalWeKitLocalizedContext
 import dev.ujhhgtg.wekit.i18n.WeKitLocaleProvider
-import dev.ujhhgtg.wekit.ui.content.m3.SettingsConfirmDialog
-import dev.ujhhgtg.wekit.ui.content.m3.SettingsListActionButton
-import dev.ujhhgtg.wekit.ui.content.m3.BaseItemContainer
-import dev.ujhhgtg.wekit.ui.content.m3.BaseWidget
-import dev.ujhhgtg.wekit.ui.content.m3.ExpressiveBackButton
-import dev.ujhhgtg.wekit.ui.content.m3.SegmentedColumn
-import dev.ujhhgtg.wekit.ui.utils.theme.ModuleTheme
+import dev.ujhhgtg.wekit.ui.content.miuix.BaseItemContainer
+import dev.ujhhgtg.wekit.ui.content.miuix.BaseWidget
+import dev.ujhhgtg.wekit.ui.content.miuix.ExpressiveBackButton
+import dev.ujhhgtg.wekit.ui.content.miuix.MiuixListScaffold
+import dev.ujhhgtg.wekit.ui.content.miuix.SegmentedColumn
+import dev.ujhhgtg.wekit.ui.content.miuix.SettingsConfirmDialog
+import dev.ujhhgtg.wekit.ui.content.miuix.SettingsListActionButton
+import dev.ujhhgtg.wekit.ui.utils.theme.MiuixModuleTheme
 import java.util.Locale
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 扩展包管理页。入口：设置页“更新”分组的“扩展包”行；依赖弹窗带
@@ -73,7 +74,7 @@ class ExtensionsSettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             WeKitLocaleProvider(mode = LocaleResourceMode.InjectedHost) {
-                ModuleTheme {
+                MiuixModuleTheme {
                     ExtensionsRoot(
                         autoPackId = intent.getStringExtra(EXTRA_PACK_ID),
                         autoDownload = intent.getBooleanExtra(EXTRA_AUTO_DOWNLOAD, false),
@@ -104,7 +105,7 @@ private fun ExtensionsRoot(autoPackId: String?, autoDownload: Boolean, onFinish:
         }
     }
 
-    M3ListScaffold(
+    MiuixListScaffold(
         title = stringResource(R.string.extensions_screen_title),
         navigationIcon = { ExpressiveBackButton(onClick = onFinish) },
     ) {
@@ -134,22 +135,23 @@ private fun PackGroup(pack: ExtensionPack) {
                 BaseItemContainer {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                         LinearProgressIndicator(
-                            progress = { s.progress },
+                            progress = s.progress,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Text(
                             text = "${formatBytes(s.bytesDownloaded)} / ${formatBytes(s.bytesTotal)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MiuixTheme.textStyles.footnote1,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(top = 4.dp),
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
-                            TextButton(onClick = { ExtensionPacks.cancelDownload(pack) }) {
-                                Text(stringResource(R.string.extensions_pack_cancel))
-                            }
+                            TextButton(
+                                text = stringResource(R.string.extensions_pack_cancel),
+                                onClick = { ExtensionPacks.cancelDownload(pack) },
+                            )
                         }
                     }
                 }
@@ -180,12 +182,19 @@ private fun PackGroup(pack: ExtensionPack) {
                             onClick = { ExtensionPacks.download(pack) },
                             modifier = Modifier.weight(1f),
                         )
-                        OutlinedButton(
+                        // Destructive counterpart of the download action: same secondary
+                        // button, error-colored label.
+                        Button(
                             onClick = { confirmDelete = true },
                             enabled = (s is Installed || s is UpdateAvailable) && !pack.isInUse(),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            colors = ButtonDefaults.buttonColors(contentColor = MiuixTheme.colorScheme.error),
                             modifier = Modifier.weight(1f),
-                        ) { Text(stringResource(R.string.extensions_pack_delete)) }
+                        ) {
+                            Text(
+                                text = stringResource(R.string.extensions_pack_delete),
+                                style = MiuixTheme.textStyles.button,
+                            )
+                        }
                     }
                 }
             }

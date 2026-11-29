@@ -4,8 +4,8 @@ package dev.ujhhgtg.wekit.activity.settings
 import android.content.Context
 import android.content.Intent
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,22 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -52,7 +36,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -61,7 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import coil3.compose.AsyncImage
@@ -112,19 +94,18 @@ import dev.ujhhgtg.wekit.i18n.LocalWeKitLocalizedContext
 import dev.ujhhgtg.wekit.i18n.SupportedLocale
 import dev.ujhhgtg.wekit.i18n.WeKitLocaleController
 import dev.ujhhgtg.wekit.preferences.WePrefs
-import dev.ujhhgtg.wekit.ui.content.m3.BaseItemContainer
-import dev.ujhhgtg.wekit.ui.content.m3.BaseWidget
-import dev.ujhhgtg.wekit.ui.content.m3.CornerRadius
-import dev.ujhhgtg.wekit.ui.content.m3.DropDownMenuWidget
-import dev.ujhhgtg.wekit.ui.content.m3.DropdownOption
-import dev.ujhhgtg.wekit.ui.content.m3.ExpressiveBackButton
-import dev.ujhhgtg.wekit.ui.content.m3.ExpressiveCollapsingTopAppBar
-import dev.ujhhgtg.wekit.ui.content.m3.SegmentedColumn
-import dev.ujhhgtg.wekit.ui.content.m3.SwitchWidget
-import dev.ujhhgtg.wekit.ui.content.m3AppBarBlur
-import dev.ujhhgtg.wekit.ui.content.m3AppBarColor
-import dev.ujhhgtg.wekit.ui.content.m3BackdropLayer
-import dev.ujhhgtg.wekit.ui.content.rememberMaterial3BlurBackdrop
+import dev.ujhhgtg.wekit.ui.content.miuix.BaseItemContainer
+import dev.ujhhgtg.wekit.ui.content.miuix.BaseWidget
+import dev.ujhhgtg.wekit.ui.content.miuix.CornerRadius
+import dev.ujhhgtg.wekit.ui.content.miuix.DialogActionButtons
+import dev.ujhhgtg.wekit.ui.content.miuix.DropDownMenuWidget
+import dev.ujhhgtg.wekit.ui.content.miuix.DropdownOption
+import dev.ujhhgtg.wekit.ui.content.miuix.ExpressiveBackButton
+import dev.ujhhgtg.wekit.ui.content.miuix.MiuixListScaffold
+import dev.ujhhgtg.wekit.ui.content.miuix.MiuixMessageDialog
+import dev.ujhhgtg.wekit.ui.content.miuix.MiuixScaffold
+import dev.ujhhgtg.wekit.ui.content.miuix.SegmentedColumn
+import dev.ujhhgtg.wekit.ui.content.miuix.SwitchWidget
 import dev.ujhhgtg.wekit.ui.utils.GitHubIcon
 import dev.ujhhgtg.wekit.ui.utils.TelegramIcon
 import dev.ujhhgtg.wekit.ui.utils.theme.AppColorSpec
@@ -144,7 +125,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Slider
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.window.WindowDialog
 import android.graphics.Color as AndroidColor
+import androidx.compose.material3.MaterialTheme as M3MaterialTheme
 
 // ---------------------------------------------------------------------------
 //  Page 2 — Settings
@@ -164,7 +157,7 @@ fun SettingsPager(onOpenLicense: () -> Unit) {
     UpdateAvailableDialog(info = updateInfo, onDismiss = { updateInfo = null }, context = context)
     UpdateErrorDialog(message = updateError, onDismiss = { updateError = null })
 
-    M3ListScaffold(title = stringResource(R.string.settings_title)) {
+    MiuixListScaffold(title = stringResource(R.string.settings_title)) {
         // Account info card.
         item {
             Spacer(Modifier.height(12.dp))
@@ -377,6 +370,7 @@ fun SettingsPager(onOpenLicense: () -> Unit) {
 @Composable
 private fun ProfileCard() {
     val wxId = remember { WeApi.selfWxId }
+    val colorScheme = MiuixTheme.colorScheme
 
     // WeChat identity — loaded once from the local DB; doesn't change mid-session.
     data class WechatIdentity(val nickname: String, val avatarUrl: String)
@@ -424,13 +418,13 @@ private fun ProfileCard() {
                             fontSize = 16.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = colorScheme.onSurfaceContainer,
                         )
                         if (wxId.isNotEmpty()) {
                             Text(
                                 text = wxId,
                                 fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = colorScheme.onSurfaceVariantSummary,
                                 modifier = Modifier.padding(top = 2.dp),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -449,14 +443,14 @@ private fun AvatarPlaceholder() {
         modifier = Modifier
             .size(56.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .background(MiuixTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = MaterialSymbols.Outlined.Account_circle,
             contentDescription = null,
             modifier = Modifier.size(34.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )
     }
 }
@@ -686,57 +680,61 @@ private fun SeedColorPickerDialog(show: Boolean, onDismiss: () -> Unit) {
     var value by remember { mutableFloatStateOf(initialHsv[2] * 100f) }
     val picked = AndroidColor.HSVToColor(floatArrayOf(hue, saturation / 100f, value / 100f))
 
-    AlertDialog(
+    WindowDialog(
+        show = true,
+        title = stringResource(R.string.settings_seed_color_title),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_seed_color_title)) },
-        text = {
-            Column {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(picked)),
-                )
-                Spacer(Modifier.height(16.dp))
-                HsvSlider(
-                    label = stringResource(R.string.color_picker_hue),
-                    value = hue,
-                    onValueChange = { hue = it },
-                    valueRange = 0f..360f,
-                )
-                HsvSlider(
-                    label = stringResource(R.string.color_picker_saturation),
-                    value = saturation,
-                    onValueChange = { saturation = it },
-                    valueRange = 0f..100f,
-                )
-                HsvSlider(
-                    label = stringResource(R.string.color_picker_value),
-                    value = value,
-                    onValueChange = { value = it },
-                    valueRange = 0f..100f,
-                )
-                TextButton(onClick = {
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(picked)),
+            )
+            Spacer(Modifier.height(16.dp))
+            HsvSlider(
+                label = stringResource(R.string.color_picker_hue),
+                value = hue,
+                onValueChange = { hue = it },
+                valueRange = 0f..360f,
+            )
+            HsvSlider(
+                label = stringResource(R.string.color_picker_saturation),
+                value = saturation,
+                onValueChange = { saturation = it },
+                valueRange = 0f..100f,
+            )
+            HsvSlider(
+                label = stringResource(R.string.color_picker_value),
+                value = value,
+                onValueChange = { value = it },
+                valueRange = 0f..100f,
+            )
+            Spacer(Modifier.height(12.dp))
+            TextButton(
+                text = stringResource(R.string.action_reset),
+                onClick = {
                     val reset = FloatArray(3).also { AndroidColor.colorToHSV(ThemeSettings.DEFAULT_SEED_COLOR, it) }
                     hue = reset[0]
                     saturation = reset[1] * 100f
                     value = reset[2] * 100f
-                }) {
-                    Text(stringResource(R.string.action_reset))
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                ThemeSettings.updateSeedColor(AndroidColor.HSVToColor(floatArrayOf(hue, saturation / 100f, value / 100f)))
-                onDismiss()
-            }) { Text(stringResource(R.string.dialog_confirm)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dialog_cancel)) }
-        },
-    )
+                },
+                modifier = Modifier.align(Alignment.End),
+            )
+            Spacer(Modifier.height(12.dp))
+            DialogActionButtons(
+                confirmLabel = stringResource(R.string.dialog_confirm),
+                onConfirm = {
+                    ThemeSettings.updateSeedColor(AndroidColor.HSVToColor(floatArrayOf(hue, saturation / 100f, value / 100f)))
+                    onDismiss()
+                },
+                dismissLabel = stringResource(R.string.dialog_cancel),
+                onDismiss = onDismiss,
+            )
+        }
+    }
 }
 
 @Composable
@@ -746,18 +744,17 @@ private fun HsvSlider(
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
 ) {
-    val sliderState = remember(valueRange) { SliderState(value = value, trackRange = valueRange) }
-    sliderState.value = value
-
     Column {
         Text(
             text = "$label: ${value.toInt()}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MiuixTheme.textStyles.body2,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
         )
         Slider(
-            state = sliderState,
+            value = value,
             onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            valueRange = valueRange,
         )
     }
 }
@@ -809,7 +806,13 @@ private fun PrefArrow(
             description = summary,
             icon = icon,
             onClick = onClick,
-            trailingContent = { Icon(imageVector = MaterialSymbols.Outlined.Chevron_right, contentDescription = null) },
+            trailingContent = {
+                Icon(
+                    imageVector = MaterialSymbols.Outlined.Chevron_right,
+                    contentDescription = null,
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                )
+            },
         )
     }
 }
@@ -858,18 +861,17 @@ private fun checkForUpdate(
 }
 
 // ---------------------------------------------------------------------------
-//  Dialogs (Material 3 AlertDialog)
+//  Dialogs (MiUIX window-level dialogs)
 // ---------------------------------------------------------------------------
 
 @Composable
 private fun ClearConfigDialog(show: Boolean, onDismiss: () -> Unit) {
     val localizedContext by rememberUpdatedState(LocalWeKitLocalizedContext.current)
-    ConfirmDialog(
+    MiuixMessageDialog(
         show = show,
         title = stringResource(R.string.clear_config_dialog_title),
         message = stringResource(R.string.clear_config_dialog_message),
-        confirmText = stringResource(R.string.action_clear),
-        onDismiss = onDismiss,
+        confirmLabel = stringResource(R.string.action_clear),
         onConfirm = {
             onDismiss()
             CoroutineScope(Dispatchers.IO).launch {
@@ -878,6 +880,8 @@ private fun ClearConfigDialog(show: Boolean, onDismiss: () -> Unit) {
                 showToastSuspend(localizedContext.getString(R.string.config_clear_success))
             }
         },
+        dismissLabel = stringResource(R.string.dialog_cancel),
+        onDismiss = onDismiss,
     )
 }
 
@@ -888,7 +892,7 @@ private fun UpdateAvailableDialog(
     context: ComponentActivity,
 ) {
     val currentLocalizedContext = rememberUpdatedState(LocalWeKitLocalizedContext.current)
-    ConfirmDialog(
+    MiuixMessageDialog(
         show = info != null,
         title = stringResource(R.string.update_available_title),
         message = if (info != null) {
@@ -898,10 +902,9 @@ private fun UpdateAvailableDialog(
                 info.info.versionName,
             )
         } else "",
-        confirmText = stringResource(R.string.dialog_confirm),
-        onDismiss = onDismiss,
+        confirmLabel = stringResource(R.string.dialog_confirm),
         onConfirm = {
-            val target = info ?: return@ConfirmDialog
+            val target = info ?: return@MiuixMessageDialog
             onDismiss()
             // The activity's scope, so closing settings mid-download cancels the download wait
             // (and with it the BroadcastReceiver it keeps registered on this activity).
@@ -923,66 +926,23 @@ private fun UpdateAvailableDialog(
                     }
             }
         },
+        dismissLabel = stringResource(R.string.dialog_cancel),
+        onDismiss = onDismiss,
     )
 }
 
 @Composable
 private fun UpdateErrorDialog(message: String?, onDismiss: () -> Unit) {
-    MessageDialog(
+    MiuixMessageDialog(
         show = message != null,
         title = stringResource(R.string.update_check_failed_title),
         message = stringResource(R.string.update_error_message, message.orEmpty()),
-        dismissText = stringResource(R.string.dialog_close),
+        confirmLabel = stringResource(R.string.dialog_close),
+        onConfirm = onDismiss,
+        dismissLabel = null,
         onDismiss = onDismiss,
     )
 }
-
-/** Two-button (cancel / confirm) dialog. */
-@Composable
-private fun ConfirmDialog(
-    show: Boolean,
-    title: String,
-    message: String,
-    confirmText: String,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-    dismissText: String? = null,
-) {
-    if (!show) return
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirmText) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(dismissText ?: stringResource(R.string.dialog_cancel)) }
-        },
-    )
-}
-
-/** Single-button (dismiss only) dialog. */
-@Composable
-private fun MessageDialog(
-    show: Boolean,
-    title: String,
-    message: String,
-    dismissText: String,
-    onDismiss: () -> Unit,
-) {
-    if (!show) return
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(dismissText) }
-        },
-    )
-}
-
-
 // ---------------------------------------------------------------------------
 //  Open-source license screen
 // ---------------------------------------------------------------------------
@@ -1002,58 +962,45 @@ fun LicenseScreen(onBack: () -> Unit) {
         )
     }
     var selectedLibrary by remember { mutableStateOf<Library?>(null) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    val barBackdrop = rememberMaterial3BlurBackdrop()
+    val colorScheme = MiuixTheme.colorScheme
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        topBar = {
-            ExpressiveCollapsingTopAppBar(
-                modifier = Modifier.m3AppBarBlur(barBackdrop),
-                title = stringResource(R.string.licenses_title),
-                navigationIcon = { ExpressiveBackButton(onClick = onBack) },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = barBackdrop.m3AppBarColor(),
-                    scrolledContainerColor = barBackdrop.m3AppBarColor(),
-                ),
-            )
-        }
+    // The library list itself is the Material 3 `aboutlibraries` composable; it stays on the
+    // Material scheme that MiuixModuleTheme keeps available underneath.
+    MiuixScaffold(
+        title = stringResource(R.string.licenses_title),
+        navigationIcon = { ExpressiveBackButton(onClick = onBack) },
     ) { scaffoldPadding ->
         LibrariesContainer(
             libraries = filteredLibraries,
-            modifier = Modifier
-                .fillMaxSize()
-                .m3BackdropLayer(barBackdrop),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = scaffoldPadding + PaddingValues(horizontal = 16.dp),
             colors = LibraryDefaults.libraryColors(
-                libraryBackgroundColor = MaterialTheme.colorScheme.surfaceContainer,
-                libraryContentColor = MaterialTheme.colorScheme.onSurface,
+                libraryBackgroundColor = M3MaterialTheme.colorScheme.surfaceContainer,
+                libraryContentColor = M3MaterialTheme.colorScheme.onSurface,
             ),
             variantColors = LibraryDefaults.m3VariantColors(
-                rowBackground = MaterialTheme.colorScheme.surfaceBright,
-                rowExpandedBackground = MaterialTheme.colorScheme.surfaceBright,
-                rowOnBackground = MaterialTheme.colorScheme.onSurface,
-                rowSubtleContent = MaterialTheme.colorScheme.onSurfaceVariant,
+                rowBackground = M3MaterialTheme.colorScheme.surfaceBright,
+                rowExpandedBackground = M3MaterialTheme.colorScheme.surfaceBright,
+                rowOnBackground = M3MaterialTheme.colorScheme.onSurface,
+                rowSubtleContent = M3MaterialTheme.colorScheme.onSurfaceVariant,
             ),
             detailMode = LibraryDetailMode.None,
             header = {
                 item(key = "search") {
-                    OutlinedTextField(
+                    TextField(
                         value = query,
                         onValueChange = { query = it },
                         modifier = Modifier
                             .padding(top = 12.dp)
                             .fillMaxWidth(),
-                        label = { Text(stringResource(R.string.licenses_search_hint)) },
+                        label = stringResource(R.string.licenses_search_hint),
+                        useLabelAsPlaceholder = true,
                         singleLine = true,
                         leadingIcon = {
                             Icon(
                                 imageVector = MaterialSymbols.Outlined.Search,
                                 contentDescription = null,
+                                tint = colorScheme.onSurfaceVariantActions,
                             )
                         },
                         trailingIcon = {
@@ -1062,6 +1009,7 @@ fun LicenseScreen(onBack: () -> Unit) {
                                     Icon(
                                         imageVector = MaterialSymbols.Outlined.Close,
                                         contentDescription = stringResource(R.string.action_clear),
+                                        tint = colorScheme.onSurfaceVariantActions,
                                     )
                                 }
                             }
@@ -1088,49 +1036,29 @@ fun LicenseScreen(onBack: () -> Unit) {
 
         selectedLibrary?.let { library ->
             val uriHandler = LocalUriHandler.current
-            AlertDialog(
+            WindowDialog(
+                show = true,
+                title = library.name,
                 onDismissRequest = { selectedLibrary = null },
-                confirmButton = {
-                    Button(onClick = { selectedLibrary = null }) {
-                        Text(stringResource(R.string.dialog_close))
-                    }
-                },
-                dismissButton = {
-                    library.website?.let { url ->
-                        OutlinedButton(onClick = { uriHandler.openUri(url) }) {
-                            Text(stringResource(R.string.licenses_visit_home_page))
-                        }
-                    }
-                },
-                title = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = library.name,
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                    }
-                },
-                text = {
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(library.licenses.toList()) { license ->
-                            OutlinedCard(
+                            Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.outlinedCardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                colors = CardDefaults.defaultColors(
+                                    color = colorScheme.surfaceContainerHigh,
+                                    contentColor = colorScheme.onSurfaceContainerHigh,
                                 ),
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     Text(
                                         text = license.name,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.primary,
+                                        style = MiuixTheme.textStyles.headline1,
+                                        color = colorScheme.primary,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
                                             .clickable {
@@ -1141,17 +1069,34 @@ fun LicenseScreen(onBack: () -> Unit) {
                                     Text(
                                         text = license.licenseContent
                                             ?: stringResource(R.string.licenses_no_license_text),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MiuixTheme.textStyles.footnote1,
+                                        color = colorScheme.onSurfaceVariantSummary,
                                     )
                                 }
                             }
                         }
                     }
-                },
-                properties = DialogProperties(usePlatformDefaultWidth = false),
-                modifier = Modifier.padding(24.dp),
-            )
+                    Spacer(Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        library.website?.let { url ->
+                            TextButton(
+                                text = stringResource(R.string.licenses_visit_home_page),
+                                onClick = { uriHandler.openUri(url) },
+                            )
+                        }
+                        TextButton(
+                            text = stringResource(R.string.dialog_close),
+                            onClick = { selectedLibrary = null },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                        )
+                    }
+                }
+            }
         }
     }
 }

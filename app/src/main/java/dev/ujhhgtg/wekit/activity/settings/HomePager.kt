@@ -4,19 +4,12 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,10 +29,19 @@ import dev.ujhhgtg.wekit.activity.openLsposedManager
 import dev.ujhhgtg.wekit.activity.openRootManager
 import dev.ujhhgtg.wekit.loader.entry.zygisk.ZygiskLoaderService
 import dev.ujhhgtg.wekit.loader.startup.StartupInfo
-import dev.ujhhgtg.wekit.ui.content.m3.BaseWidget
-import dev.ujhhgtg.wekit.ui.content.m3.SegmentedColumn
+import dev.ujhhgtg.wekit.ui.content.miuix.BaseWidget
+import dev.ujhhgtg.wekit.ui.content.miuix.MiuixListScaffold
+import dev.ujhhgtg.wekit.ui.content.miuix.MiuixMessageDialog
+import dev.ujhhgtg.wekit.ui.content.miuix.SegmentedColumn
 import dev.ujhhgtg.wekit.utils.HostInfo
 import dev.ujhhgtg.wekit.utils.formatEpoch
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 
 // ---------------------------------------------------------------------------
@@ -48,7 +50,7 @@ import dev.ujhhgtg.wekit.utils.formatEpoch
 
 @Composable
 fun HomePager() {
-    M3ListScaffold(title = stringResource(R.string.app_name)) {
+    MiuixListScaffold(title = stringResource(R.string.app_name)) {
         item {
             Column(
                 modifier = Modifier.padding(top = 12.dp),
@@ -67,18 +69,20 @@ private fun StatusCard() {
     val context = LocalContext.current
     val activity = LocalComponentActivity.current
     var showNoRootManager by remember { mutableStateOf(false) }
-    val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+    val colorScheme = MiuixTheme.colorScheme
+    val contentColor = colorScheme.onSecondaryContainer
     val statusTitle = stringResource(R.string.home_module_activated)
     val hookBridgeName = StartupInfo.hookBridge?.hookBridgeName
         ?: stringResource(R.string.common_not_provided)
 
-    Surface(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.defaultColors(
+            color = colorScheme.secondaryContainer,
+            contentColor = contentColor,
+        ),
         onClick = {
             if (StartupInfo.loaderService is ZygiskLoaderService) {
                 showNoRootManager = !openRootManager(context)
@@ -87,54 +91,38 @@ private fun StatusCard() {
             }
         },
     ) {
-        ListItem(
-            leadingContent = {
+        val colors = BasicComponentDefaults.titleColor(color = contentColor)
+        BasicComponent(
+            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            titleColor = colors,
+            summaryColor = BasicComponentDefaults.summaryColor(color = contentColor),
+            startAction = {
                 Icon(
                     imageVector = MaterialSymbols.Outlined.Check_circle,
                     contentDescription = statusTitle,
                 )
             },
-            supportingContent = {
-                Text(
-                    text = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            trailingContent = {
+            title = statusTitle,
+            summary = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+            endActions = {
                 StatusTag(
                     label = hookBridgeName,
-                    backgroundColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                )
-            },
-            colors = ListItemDefaults.colors(
-                containerColor = Color.Transparent,
-                contentColor = contentColor,
-                leadingContentColor = contentColor,
-                trailingContentColor = contentColor,
-                supportingContentColor = contentColor.copy(alpha = 0.7f),
-            ),
-            content = {
-                Text(
-                    text = statusTitle,
-                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    backgroundColor = colorScheme.primary,
+                    contentColor = colorScheme.onPrimary,
                 )
             },
         )
     }
 
-    if (showNoRootManager) {
-        AlertDialog(
-            onDismissRequest = { showNoRootManager = false },
-            title = { Text(stringResource(R.string.manager_launch_failed_title)) },
-            text = { Text(stringResource(R.string.manager_launch_no_root_manager)) },
-            confirmButton = {
-                TextButton(onClick = { showNoRootManager = false }) {
-                    Text(stringResource(R.string.dialog_confirm))
-                }
-            },
-        )
-    }
+    MiuixMessageDialog(
+        show = showNoRootManager,
+        title = stringResource(R.string.manager_launch_failed_title),
+        message = stringResource(R.string.manager_launch_no_root_manager),
+        confirmLabel = stringResource(R.string.dialog_confirm),
+        onConfirm = { showNoRootManager = false },
+        dismissLabel = null,
+        onDismiss = { showNoRootManager = false },
+    )
 }
 
 @Composable
@@ -150,7 +138,7 @@ private fun StatusTag(label: String, backgroundColor: Color, contentColor: Color
         Text(
             text = label,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-            style = MaterialTheme.typography.labelSmallEmphasized,
+            style = MiuixTheme.textStyles.footnote2,
             color = contentColor,
         )
     }
