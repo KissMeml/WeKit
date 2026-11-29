@@ -27,6 +27,10 @@ import top.yukonga.miuix.kmp.theme.ThemePaletteStyle
  * `aboutlibraries` Material 3 list) and to the many `MaterialTheme.colorScheme` reads still in
  * mixed pages. Compose locals are inherited downwards, so nesting is lossless for the MiUIX side.
  *
+ * HyperOS layering (tinted page, lighter cards) is kept in light mode by swapping `surface` and
+ * `surfaceContainer` of miuix's Monet mapping, which otherwise preserves Material's ordering where
+ * `surface` is the lighter of the two in light mode. Dark mode already orders them HyperOS-style.
+ *
  * NEVER CALL THIS INSIDE MODULE APP.
  */
 @Composable
@@ -59,8 +63,16 @@ fun MiuixModuleTheme(
             paletteStyle = paletteStyle,
         )
     }
+    val monetColors = controller.currentColors()
+    val colors = remember(monetColors, darkTheme) {
+        if (darkTheme) {
+            monetColors
+        } else {
+            monetColors.copy(surface = monetColors.surfaceContainer, surfaceContainer = monetColors.surface)
+        }
+    }
 
     ModuleTheme(darkTheme) {
-        MiuixTheme(controller = controller, content = content)
+        MiuixTheme(colors = colors, content = content)
     }
 }
