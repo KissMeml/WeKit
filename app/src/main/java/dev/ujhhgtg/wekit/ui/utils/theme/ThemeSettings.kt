@@ -46,15 +46,16 @@ enum class PageTransitionAnimation {
 }
 
 enum class SettingsUiEngine(val displayName: String) {
-    MATERIAL3("Material 3"),
+    MIUIX("MiUIX"),
     NUKE("Nuke");
 
     companion object {
         fun fromName(value: String?): SettingsUiEngine = when (value) {
-            // legacy names written by older builds
-            "MIUIX", "Miuix" -> MATERIAL3
+            // legacy names written by older builds ("MIUIX"/"Miuix" once mapped to the
+            // Material 3 engine, which has since itself become the MiUIX shell)
+            "MATERIAL3", "MIUIX", "Miuix" -> MIUIX
             NUKE.name -> NUKE
-            else -> MATERIAL3
+            else -> MIUIX
         }
     }
 }
