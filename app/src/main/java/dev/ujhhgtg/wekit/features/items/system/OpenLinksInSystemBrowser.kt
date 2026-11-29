@@ -78,7 +78,7 @@ object OpenLinksInSystemBrowser : SwitchFeature(), WeStartActivityApi.IStartActi
             putExtra("androidx.browser.customtabs.extra.SHARE_STATE", 0)
 
             val adjustedDefault = LocaleList.getAdjustedDefault()
-            val languageTag = if (adjustedDefault.size > 0) adjustedDefault.get(0).toLanguageTag() else null
+            val languageTag = if (adjustedDefault.size() > 0) adjustedDefault.get(0).toLanguageTag() else null
             if (!languageTag.isNullOrEmpty()) {
                 val headers = getBundleExtra("com.android.browser.headers") ?: Bundle()
                 if (!headers.containsKey("Accept-Language")) {
