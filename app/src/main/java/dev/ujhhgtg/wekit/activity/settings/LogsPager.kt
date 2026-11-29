@@ -316,6 +316,9 @@ fun LogsPager() {
     val scrollBehavior = MiuixScrollBehavior()
     val refreshLabel = stringResource(R.string.logs_refresh)
     val clearLabel = stringResource(R.string.logs_clear)
+    val tabLabels = LOG_TABS.map { tabKind ->
+        stringResource(if (tabKind == LogKind.RUN) R.string.logs_tab_runtime else R.string.logs_tab_crash)
+    }
 
     fun requestRefresh(targetKind: LogKind, fromPull: Boolean) {
         val ownsPullIndicator = fromPull || activePullRequests[targetKind] != null
@@ -407,12 +410,7 @@ fun LogsPager() {
                     .padding(bottom = 8.dp),
             ) {
                 TabRow(
-                    tabs = LOG_TABS.map { tabKind ->
-                        stringResource(
-                            if (tabKind == LogKind.RUN) R.string.logs_tab_runtime
-                            else R.string.logs_tab_crash
-                        )
-                    },
+                    tabs = tabLabels,
                     selectedTabIndex = selectedTab,
                     onTabSelected = { index ->
                         selectedTab = index
