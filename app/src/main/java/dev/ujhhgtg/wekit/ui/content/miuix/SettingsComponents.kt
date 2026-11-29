@@ -54,11 +54,7 @@ fun SettingsScaffold(
 ) {
     MiuixListScaffold(
         title = title,
-        navigationIcon = if (onBack != null) {
-            { ExpressiveBackButton(onClick = onBack) }
-        } else {
-            null
-        },
+        navigationIcon = { if (onBack != null) ExpressiveBackButton(onClick = onBack) },
         actions = actions,
         content = content,
     )

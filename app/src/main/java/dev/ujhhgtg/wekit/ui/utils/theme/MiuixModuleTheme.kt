@@ -55,7 +55,7 @@ fun MiuixModuleTheme(
         AppPaletteStyle.FIDELITY -> ThemePaletteStyle.Fidelity
         AppPaletteStyle.CONTENT -> ThemePaletteStyle.Content
     }
-    val controller = remember(darkTheme, seed, colorSpec, style) {
+    val controller = remember(darkTheme, seed, colorSpec, paletteStyle) {
         ThemeController(
             colorSchemeMode = if (darkTheme) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight,
             keyColor = Color(seed),

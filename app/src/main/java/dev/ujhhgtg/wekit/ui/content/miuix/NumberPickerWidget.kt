@@ -188,7 +188,7 @@ fun IntNumberPickerWidget(
 }
 
 private fun sliderFraction(value: Int, start: Int, end: Int): Float =
-    if (endInt == start) 0f else ((value - start).toFloat() / (endInt - start)).coerceIn(0f, 1f)
+    if (end == start) 0f else ((value - start).toFloat() / (end - start)).coerceIn(0f, 1f)
 
 /**
  * The floating value bubble shown above the slider thumb while dragging. Positioned from the
