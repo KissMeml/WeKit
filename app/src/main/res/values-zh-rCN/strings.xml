@@ -952,6 +952,11 @@
     <string name="feature_hide_module_from_app_list_description">在不影响模块功能的情况下防止微信查询模块安装状态 (实验性)</string>
     <string name="feature_link_external_app_jump_name">链接跳转系统打开方式</string>
     <string name="feature_link_external_app_jump_description">打开链接或卡片链接时显示对话框, 可直接使用系统打开方式打开\n若要跳转到第三方应用, 需先在对应应用设置中启用「在此应用中打开支持的网页链接」</string>
+    <string name="feature_open_links_in_system_browser_name">系统浏览器</string>
+    <string name="feature_open_links_in_system_browser_description">致敬经典模块「去你大爷的内置浏览器」: 点击链接时直接使用系统浏览器 (Custom Tabs) 打开, 不再经过微信内置浏览器; 微信自有域名仍在微信内打开</string>
+    <string name="feature_format_share_code_messages_name">链接格式显示</string>
+    <string name="feature_format_share_code_messages_description">将其他应用分享的口令进行格式化显示</string>
+    <string name="chat_share_code_parse_failed">解析异常</string>
     <string name="feature_auto_like_sports_rank_name">运动排行榜自动点赞</string>
     <string name="feature_auto_like_sports_rank_description">收到新的微信运动排行榜后，自动为符合条件的好友点赞</string>
     <string name="feature_modify_sports_step_count_name">修改运动步数</string>
