@@ -684,6 +684,12 @@
     <string name="feature_fabricate_chat_history_message_description">Create fake chat history and generate card message XML</string>
     <string name="feature_fake_voice_duration_name">Fake voice duration</string>
     <string name="feature_fake_voice_duration_description">Preset the duration of disguised voice display</string>
+    <string name="feature_custom_unread_count_name">Custom unread count</string>
+    <string name="feature_custom_unread_count_description">Set a custom unread count for the "Mark as unread" conversation menu item</string>
+    <string name="feature_show_hidden_emojis_name">Show hidden emoji</string>
+    <string name="feature_show_hidden_emojis_description">Show the legacy emoji that WeChat hides from its emoji panel</string>
+    <string name="feature_hide_qr_card_text_name">Hide QR card text</string>
+    <string name="feature_hide_qr_card_text_description">Hide the nickname and ID text on my QR code card</string>
     <string name="feature_floating_chat_footer_name">Floating input box</string>
     <string name="feature_floating_chat_footer_description">Change the chat input box to a floating card form, with rounded corners, shadow and side margins</string>
     <string name="feature_floating_chat_header_name">floating title bar</string>
@@ -1854,6 +1860,8 @@
     <string name="chat_placeholder_insert_hint">Tap to insert a placeholder:</string>
     <string name="chat_fake_voice_duration_millis">Voice duration (milliseconds)</string>
     <string name="chat_fake_voice_duration_invalid">Invalid duration format</string>
+    <string name="chat_custom_unread_count_value">Unread count</string>
+    <string name="chat_custom_unread_count_invalid">Please enter a positive integer</string>
     <string name="chat_hide_avatar_incoming">Hide the other person’s avatar in private chats</string>
     <string name="chat_hide_avatar_incoming_description">Hide the other person’s avatar in private chats only</string>
     <string name="chat_hide_avatar_outgoing">Hide avatars on sent messages</string>
