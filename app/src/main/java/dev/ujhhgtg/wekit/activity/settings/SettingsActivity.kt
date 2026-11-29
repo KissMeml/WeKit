@@ -10,7 +10,6 @@ import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -22,10 +21,9 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -83,28 +81,32 @@ import dev.ujhhgtg.wekit.i18n.WeKitLocaleProvider
 import dev.ujhhgtg.wekit.preferences.WePrefs
 import dev.ujhhgtg.wekit.ui.content.FloatingBottomBar
 import dev.ujhhgtg.wekit.ui.content.FloatingBottomBarDefaults
-import dev.ujhhgtg.wekit.ui.content.m3.BaseWidget
 import dev.ujhhgtg.wekit.ui.content.m3.ExpressiveCollapsingTopAppBar
-import dev.ujhhgtg.wekit.ui.content.m3.SwitchWidget
 import dev.ujhhgtg.wekit.ui.content.m3AppBarBlur
 import dev.ujhhgtg.wekit.ui.content.m3AppBarColor
+import dev.ujhhgtg.wekit.ui.content.miuix.BaseWidget
+import dev.ujhhgtg.wekit.ui.content.miuix.SwitchWidget
 import dev.ujhhgtg.wekit.ui.content.rememberMaterial3BlurBackdrop
 import dev.ujhhgtg.wekit.ui.navigation.LocalNavigator
 import dev.ujhhgtg.wekit.ui.navigation.Navigator
-import dev.ujhhgtg.wekit.ui.navigation.rememberM3NavEffects
-import dev.ujhhgtg.wekit.ui.utils.theme.ModuleTheme
+import dev.ujhhgtg.wekit.ui.navigation.rememberMiuixNavEffects
+import dev.ujhhgtg.wekit.ui.utils.theme.MiuixModuleTheme
 import dev.ujhhgtg.wekit.ui.utils.theme.SettingsUiEngine
 import dev.ujhhgtg.wekit.ui.utils.theme.ThemeSettings
 import dev.ujhhgtg.wekit.ui.animation.predictiveback.weKitNavTransition
 import dev.ujhhgtg.wekit.utils.WeLogger
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.core.rememberNavBackStack
 import top.yukonga.miuix.kmp.nav.transition.NavSwipeDirection
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 val LocalComponentActivity = staticCompositionLocalOf<ComponentActivity> { error("not provided") }
 
@@ -120,7 +122,7 @@ class SettingsActivity : ComponentActivity() {
             ) {
                 WeKitLocaleProvider(mode = LocaleResourceMode.InjectedHost) {
                     when (ThemeSettings.uiEngine) {
-                        SettingsUiEngine.MATERIAL3 -> ModuleTheme {
+                        SettingsUiEngine.MIUIX -> MiuixModuleTheme {
                             SettingsRoot(onFinish = { finish() })
                         }
 
@@ -219,7 +221,7 @@ private fun SettingsRoot(onFinish: () -> Unit) {
                 if (navigator.backStackSize() <= 1) onFinish() else navigator.pop()
             },
             transition = weKitNavTransition(ThemeSettings.pageTransitionAnimation),
-            effects = rememberM3NavEffects(),
+            effects = rememberMiuixNavEffects(),
         ) {
             entry<SettingsRoute.Main> {
                 MainPagerScreen(
@@ -252,68 +254,75 @@ private fun MainPagerScreen(
     val scope = rememberCoroutineScope()
     val backdrop = rememberLayerBackdrop()
     val barBottomPadding = 12.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val colorScheme = MiuixTheme.colorScheme
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+    // The root miuix Scaffold hosts the pages' window-level popups on the page surface color;
+    // the floating bar stays overlaid at the bottom like before.
+    MiuixScaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = colorScheme.surface,
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .layerBackdrop(backdrop),
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-                key = { it },
-            ) { page ->
-                when (page) {
-                    0 -> HomePager()
-                    1 -> FeaturesPager(onOpenCategory = onOpenCategory)
-                    2 -> LogsPager()
-                    else -> SettingsPager(onOpenLicense = onOpenLicense)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .layerBackdrop(backdrop),
+            ) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    key = { it },
+                ) { page ->
+                    when (page) {
+                        0 -> HomePager()
+                        1 -> FeaturesPager(onOpenCategory = onOpenCategory)
+                        2 -> LogsPager()
+                        else -> SettingsPager(onOpenLicense = onOpenLicense)
+                    }
                 }
             }
-        }
 
-        FloatingBottomBar(
-            items = TAB_ITEMS,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = barBottomPadding),
-            selectedIndex = { pagerState.targetPage },
-            onSelected = { scope.launch { pagerState.animateScrollToPage(it) } },
-            backdrop = backdrop,
-            colors = FloatingBottomBarDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                indicatorColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                activeContentColor = MaterialTheme.colorScheme.primary,
-            ),
-            iconContent = { item, index, _ ->
-                Crossfade(
-                    targetState = index == pagerState.targetPage,
-                    animationSpec = tween(200),
-                    label = "navIcon",
-                ) { selected ->
-                    Icon(
-                        imageVector = if (selected) item.filled else item.outlined,
-                        contentDescription = stringResource(item.labelRes),
+            FloatingBottomBar(
+                items = TAB_ITEMS,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = barBottomPadding),
+                selectedIndex = { pagerState.targetPage },
+                onSelected = { scope.launch { pagerState.animateScrollToPage(it) } },
+                backdrop = backdrop,
+                colors = FloatingBottomBarDefaults.colors(
+                    containerColor = colorScheme.surfaceContainer,
+                    indicatorColor = colorScheme.primary,
+                    contentColor = colorScheme.onSurfaceVariantSummary,
+                    activeContentColor = colorScheme.primary,
+                ),
+                iconContent = { item, index, _ ->
+                    Crossfade(
+                        targetState = index == pagerState.targetPage,
+                        animationSpec = tween(200),
+                        label = "navIcon",
+                    ) { selected ->
+                        Icon(
+                            imageVector = if (selected) item.filled else item.outlined,
+                            contentDescription = stringResource(item.labelRes),
+                            // The bar announces active/inactive through Material's content color.
+                            tint = LocalContentColor.current,
+                        )
+                    }
+                },
+                labelContent = { item, _ ->
+                    Text(
+                        text = stringResource(item.labelRes),
+                        color = LocalContentColor.current,
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Visible
                     )
-                }
-            },
-            labelContent = { item, _ ->
-                Text(
-                    text = stringResource(item.labelRes),
-                    fontSize = 11.sp,
-                    lineHeight = 14.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible
-                )
-            },
-        )
+                },
+            )
+        }
     }
 }
 
@@ -425,7 +434,7 @@ fun FeatureRow(
                         Icon(
                             imageVector = MaterialSymbols.Outlined.Chevron_right,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                         )
                     },
                 )

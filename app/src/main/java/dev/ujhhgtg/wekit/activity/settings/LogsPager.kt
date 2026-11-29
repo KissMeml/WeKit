@@ -31,22 +31,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -64,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -85,13 +68,11 @@ import com.composables.icons.materialsymbols.outlined.Share
 import dev.ujhhgtg.wekit.R
 import dev.ujhhgtg.wekit.activity.TransparentActivity
 import dev.ujhhgtg.wekit.i18n.LocalWeKitLocalizedContext
-import dev.ujhhgtg.wekit.ui.content.m3.BaseItemContainer
-import dev.ujhhgtg.wekit.ui.content.m3.DropDownMenuWidget
-import dev.ujhhgtg.wekit.ui.content.m3.DropdownOption
-import dev.ujhhgtg.wekit.ui.content.m3AppBarBlur
-import dev.ujhhgtg.wekit.ui.content.m3AppBarColor
-import dev.ujhhgtg.wekit.ui.content.m3BackdropLayer
-import dev.ujhhgtg.wekit.ui.content.rememberMaterial3BlurBackdrop
+import dev.ujhhgtg.wekit.ui.content.miuix.BaseItemContainer
+import dev.ujhhgtg.wekit.ui.content.miuix.DropDownMenuWidget
+import dev.ujhhgtg.wekit.ui.content.miuix.DropdownOption
+import dev.ujhhgtg.wekit.ui.content.miuix.MiuixScaffold
+import dev.ujhhgtg.wekit.ui.content.miuix.SegmentedGap
 import dev.ujhhgtg.wekit.utils.HostInfo
 import dev.ujhhgtg.wekit.utils.WeLogger
 import dev.ujhhgtg.wekit.utils.android.showToastSuspend
@@ -107,6 +88,21 @@ import kotlin.io.path.fileSize
 import kotlin.io.path.getLastModifiedTime
 import kotlin.io.path.name
 import kotlin.io.path.readText
+import top.yukonga.miuix.kmp.basic.DropdownDefaults
+import top.yukonga.miuix.kmp.basic.DropdownEntry
+import top.yukonga.miuix.kmp.basic.DropdownItem
+import top.yukonga.miuix.kmp.basic.FloatingActionButton
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.basic.PullToRefresh
+import top.yukonga.miuix.kmp.basic.TabRow
+import top.yukonga.miuix.kmp.basic.TabRowDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
+import top.yukonga.miuix.kmp.popup.WindowDropdownPopup
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.animation.core.tween as animTween
 
 private const val LOGS_TAG = "SettingsActivity"
@@ -317,8 +313,12 @@ fun LogsPager() {
     val currentFile = currentFiles[kind]
     var menuExpanded by remember { mutableStateOf(false) }
 
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    val barBackdrop = rememberMaterial3BlurBackdrop()
+    val scrollBehavior = MiuixScrollBehavior()
+    val refreshLabel = stringResource(R.string.logs_refresh)
+    val clearLabel = stringResource(R.string.logs_clear)
+    val tabLabels = LOG_TABS.map { tabKind ->
+        stringResource(if (tabKind == LogKind.RUN) R.string.logs_tab_runtime else R.string.logs_tab_crash)
+    }
 
     fun requestRefresh(targetKind: LogKind, fromPull: Boolean) {
         val ownsPullIndicator = fromPull || activePullRequests[targetKind] != null
@@ -327,113 +327,97 @@ fun LogsPager() {
         if (ownsPullIndicator) activePullRequests[targetKind] = request
     }
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        topBar = {
-            // The blur layer spans the app bar and the tab row beneath it, mirroring the old
-            // miuix TopAppBar bottomContent arrangement.
-            Column(modifier = Modifier.m3AppBarBlur(barBackdrop)) {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.nav_logs)) },
-                    scrollBehavior = scrollBehavior,
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = barBackdrop.m3AppBarColor(),
-                        scrolledContainerColor = barBackdrop.m3AppBarColor(),
-                    ),
-                    actions = {
-                        IconButton(onClick = {
-                            currentFile?.let { shareLogFile(context, localizedContext, it) }
-                                ?: scope.launch {
-                                    showToastSuspend(localizedContext.getString(R.string.logs_nothing_to_share))
-                                }
-                        }) {
-                            Icon(
-                                imageVector = MaterialSymbols.Outlined.Share,
-                                contentDescription = stringResource(R.string.logs_share),
-                            )
-                        }
-                        IconButton(onClick = {
-                            currentFile?.let { saveLogFile(context, { localizedContext }, it) }
-                                ?: scope.launch {
-                                    showToastSuspend(localizedContext.getString(R.string.logs_nothing_to_save))
-                                }
-                        }) {
-                            Icon(
-                                imageVector = MaterialSymbols.Outlined.Save,
-                                contentDescription = stringResource(R.string.logs_save),
-                            )
-                        }
-                        // Overflow menu anchored to the icon, matching the Settings-page dropdown style.
-                        IconButton(onClick = { menuExpanded = true }) {
-                            Icon(
-                                imageVector = MaterialSymbols.Outlined.More_vert,
-                                contentDescription = stringResource(R.string.accessibility_overflow_menu),
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false },
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.logs_refresh)) },
-                                leadingIcon = { Icon(MaterialSymbols.Outlined.Refresh, null) },
-                                onClick = {
-                                    menuExpanded = false
-                                    requestRefresh(kind, fromPull = false)
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.logs_clear)) },
-                                leadingIcon = { Icon(MaterialSymbols.Outlined.Delete_sweep, null) },
-                                onClick = {
-                                    menuExpanded = false
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) {
-                                            when (kind) {
-                                                LogKind.RUN -> WeLogger.allLogFiles
-                                                    .forEach { runCatching { it.toFile().delete() } }
-
-                                                LogKind.CRASH -> CrashLogsManager.deleteAllCrashLogs()
-                                            }
-                                        }
-                                        requestRefresh(kind, fromPull = false)
-                                    }
-                                },
-                            )
-                        }
-                    },
-                )
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp)
-                        .padding(bottom = 8.dp),
-                ) {
-                    PrimaryTabRow(
-                        selectedTabIndex = selectedTab,
-                        containerColor = Color.Transparent,
-                    ) {
-                        LOG_TABS.forEachIndexed { index, tabKind ->
-                            Tab(
-                                selected = selectedTab == index,
-                                onClick = {
-                                    selectedTab = index
-                                    scope.launch { pagerState.animateScrollToPage(index) }
-                                },
-                                text = {
-                                    Text(
-                                        stringResource(
-                                            if (tabKind == LogKind.RUN) R.string.logs_tab_runtime
-                                            else R.string.logs_tab_crash
-                                        )
-                                    )
-                                },
-                            )
-                        }
+    // The tab row is the title bar's bottom content, so it shares the bar's blur surface,
+    // mirroring the old miuix TopAppBar bottomContent arrangement.
+    MiuixScaffold(
+        title = stringResource(R.string.nav_logs),
+        scrollBehavior = scrollBehavior,
+        actions = {
+            IconButton(onClick = {
+                currentFile?.let { shareLogFile(context, localizedContext, it) }
+                    ?: scope.launch {
+                        showToastSuspend(localizedContext.getString(R.string.logs_nothing_to_share))
                     }
-                }
+            }) {
+                Icon(
+                    imageVector = MaterialSymbols.Outlined.Share,
+                    contentDescription = stringResource(R.string.logs_share),
+                )
+            }
+            IconButton(onClick = {
+                currentFile?.let { saveLogFile(context, { localizedContext }, it) }
+                    ?: scope.launch {
+                        showToastSuspend(localizedContext.getString(R.string.logs_nothing_to_save))
+                    }
+            }) {
+                Icon(
+                    imageVector = MaterialSymbols.Outlined.Save,
+                    contentDescription = stringResource(R.string.logs_save),
+                )
+            }
+            // Overflow menu anchored to the icon, matching the Settings-page dropdown style.
+            IconButton(onClick = { menuExpanded = true }) {
+                Icon(
+                    imageVector = MaterialSymbols.Outlined.More_vert,
+                    contentDescription = stringResource(R.string.accessibility_overflow_menu),
+                )
+            }
+            val overflowEntry = remember(refreshLabel, clearLabel, kind) {
+                DropdownEntry(
+                    listOf(
+                        DropdownItem(
+                            text = refreshLabel,
+                            onClick = {
+                                menuExpanded = false
+                                requestRefresh(kind, fromPull = false)
+                            },
+                            icon = { modifier -> Icon(MaterialSymbols.Outlined.Refresh, null, modifier) },
+                        ),
+                        DropdownItem(
+                            text = clearLabel,
+                            onClick = {
+                                menuExpanded = false
+                                scope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        when (kind) {
+                                            LogKind.RUN -> WeLogger.allLogFiles
+                                                .forEach { runCatching { it.toFile().delete() } }
+
+                                            LogKind.CRASH -> CrashLogsManager.deleteAllCrashLogs()
+                                        }
+                                    }
+                                    requestRefresh(kind, fromPull = false)
+                                }
+                            },
+                            icon = { modifier -> Icon(MaterialSymbols.Outlined.Delete_sweep, null, modifier) },
+                        ),
+                    ),
+                )
+            }
+            WindowDropdownPopup(
+                entry = overflowEntry,
+                show = menuExpanded,
+                onDismiss = { menuExpanded = false },
+                onDismissFinished = {},
+                maxHeight = null,
+                dropdownColors = DropdownDefaults.dropdownColors(),
+            )
+        },
+        bottomContent = {
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .padding(bottom = 8.dp),
+            ) {
+                TabRow(
+                    tabs = tabLabels,
+                    selectedTabIndex = selectedTab,
+                    onTabSelected = { index ->
+                        selectedTab = index
+                        scope.launch { pagerState.animateScrollToPage(index) }
+                    },
+                    colors = TabRowDefaults.tabRowColors(backgroundColor = Color.Transparent),
+                )
             }
         },
     ) { innerPadding ->
@@ -449,8 +433,8 @@ fun LogsPager() {
             LogTabContent(
                 kind = k,
                 listState = if (k == LogKind.RUN) runListState else crashListState,
-                backdropLayer = Modifier.m3BackdropLayer(barBackdrop),
                 innerPadding = innerPadding,
+                scrollBehavior = scrollBehavior,
                 refreshRequest = request,
                 isPullRefreshing = activePullRequests[k] == request && request?.ownsPullIndicator == true,
                 onRefreshRequested = { requestRefresh(k, fromPull = true) },
@@ -467,8 +451,8 @@ fun LogsPager() {
 private fun LogTabContent(
     kind: LogKind,
     listState: LazyListState,
-    backdropLayer: Modifier,
     innerPadding: PaddingValues,
+    scrollBehavior: ScrollBehavior,
     refreshRequest: LogRefreshRequest?,
     isPullRefreshing: Boolean,
     onRefreshRequested: () -> Unit,
@@ -534,94 +518,94 @@ private fun LogTabContent(
         }
     }
 
-    PullToRefreshBox(
+    val refreshLabel = stringResource(R.string.logs_refresh)
+    // Only the "release"/"refreshing" states carry a word; the module has no dedicated pull-to-refresh
+    // strings, so the idle states stay text-less like the Material 3 indicator.
+    val refreshTexts = remember(refreshLabel) { listOf("", refreshLabel, refreshLabel, "") }
+
+    PullToRefresh(
         isRefreshing = isPullRefreshing,
         onRefresh = onRefreshRequested,
         modifier = Modifier.fillMaxSize(),
-        state = pullToRefreshState,
-        indicator = {
-            PullToRefreshDefaults.LoadingIndicator(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = innerPadding.calculateTopPadding()),
-                state = pullToRefreshState,
-                isRefreshing = isPullRefreshing,
-                color = MaterialTheme.colorScheme.primary,
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            )
-        },
+        pullToRefreshState = pullToRefreshState,
+        contentPadding = PaddingValues(top = innerPadding.calculateTopPadding()),
+        topAppBarScrollBehavior = scrollBehavior,
+        color = MiuixTheme.colorScheme.primary,
+        refreshTexts = refreshTexts,
     ) {
-        LazyColumn(
-            state = listState,
-            modifier = backdropLayer
-                .fillMaxSize()
-                .padding(horizontal = 12.dp),
-            contentPadding = innerPadding,
-        ) {
-            item(key = "picker") {
-                FileSelector(
-                    kind = kind,
-                    files = files,
-                    selectedIndex = selectedIndex.coerceIn(0, (files.size - 1).coerceAtLeast(0)),
-                    onSelected = {
-                        selectedIndex = it
-                        fileReadGeneration++
-                    },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-
-            if (files.isEmpty()) {
-                // Only announce "no logs" once listing has finished, so it doesn't flash under the spinner.
-                if (listed) {
-                    item(key = "empty-files") {
-                        LogsEmpty(
-                            stringResource(
-                                if (kind == LogKind.RUN) R.string.logs_no_runtime else R.string.logs_no_crash
-                            ),
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp),
+                contentPadding = innerPadding,
+            ) {
+                item(key = "picker") {
+                    FileSelector(
+                        kind = kind,
+                        files = files,
+                        selectedIndex = selectedIndex.coerceIn(0, (files.size - 1).coerceAtLeast(0)),
+                        onSelected = {
+                            selectedIndex = it
+                            fileReadGeneration++
+                        },
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
-            } else when (kind) {
-                LogKind.RUN -> {
-                    if (runEntries.isEmpty() && !loading) {
-                        item(key = "empty-run") {
-                            LogsEmpty(stringResource(R.string.logs_file_empty), Modifier.padding(top = 8.dp))
+
+                if (files.isEmpty()) {
+                    // Only announce "no logs" once listing has finished, so it doesn't flash under the spinner.
+                    if (listed) {
+                        item(key = "empty-files") {
+                            LogsEmpty(
+                                stringResource(
+                                    if (kind == LogKind.RUN) R.string.logs_no_runtime else R.string.logs_no_crash
+                                ),
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
                         }
                     }
-                    items(runEntries.size, key = { "run-$it" }) { i ->
-                        RunLogCard(
-                            runEntries[i],
-                            Modifier.padding(top = if (i == 0) 8.dp else ListItemDefaults.SegmentedGap),
-                        )
-                    }
-                }
-
-                LogKind.CRASH -> {
-                    if (crashSections.isEmpty() && !loading) {
-                        item(key = "empty-crash") {
-                            LogsEmpty(stringResource(R.string.logs_file_empty), Modifier.padding(top = 8.dp))
+                } else when (kind) {
+                    LogKind.RUN -> {
+                        if (runEntries.isEmpty() && !loading) {
+                            item(key = "empty-run") {
+                                LogsEmpty(stringResource(R.string.logs_file_empty), Modifier.padding(top = 8.dp))
+                            }
+                        }
+                        items(runEntries.size, key = { "run-$it" }) { i ->
+                            RunLogCard(
+                                runEntries[i],
+                                Modifier.padding(top = if (i == 0) 8.dp else SegmentedGap),
+                            )
                         }
                     }
-                    items(crashSections.size, key = { "crash-$it" }) { i ->
-                        CrashSectionCard(
-                            crashSections[i],
-                            Modifier.padding(top = if (i == 0) 8.dp else ListItemDefaults.SegmentedGap),
-                        )
+
+                    LogKind.CRASH -> {
+                        if (crashSections.isEmpty() && !loading) {
+                            item(key = "empty-crash") {
+                                LogsEmpty(stringResource(R.string.logs_file_empty), Modifier.padding(top = 8.dp))
+                            }
+                        }
+                        items(crashSections.size, key = { "crash-$it" }) { i ->
+                            CrashSectionCard(
+                                crashSections[i],
+                                Modifier.padding(top = if (i == 0) 8.dp else SegmentedGap),
+                            )
+                        }
                     }
                 }
+
+                item(key = "bottom-inset") { Spacer(Modifier.height(LOGS_CONTENT_BOTTOM_INSET)) }
             }
 
-            item(key = "bottom-inset") { Spacer(Modifier.height(LOGS_CONTENT_BOTTOM_INSET)) }
+            LogScrollButtons(
+                listState = listState,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = LOGS_BOTTOM_BAR_INSET),
+            )
         }
-
-        LogScrollButtons(
-            listState = listState,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = LOGS_BOTTOM_BAR_INSET),
-        )
     }
 }
 
@@ -635,6 +619,10 @@ private fun LogScrollButtons(
         derivedStateOf { listState.canScrollBackward }
     }
 
+    val colorScheme = MiuixTheme.colorScheme
+    val scrollButtonColor = colorScheme.surfaceContainer
+    val scrollIconColor = colorScheme.primary
+
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -645,7 +633,7 @@ private fun LogScrollButtons(
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
-            SmallFloatingActionButton(
+            FloatingActionButton(
                 onClick = {
                     scope.launch {
                         if (listState.firstVisibleItemIndex > LOG_SCROLL_ANIMATION_THRESHOLD) {
@@ -656,16 +644,20 @@ private fun LogScrollButtons(
                     }
                 },
                 modifier = Modifier.size(40.dp),
+                containerColor = scrollButtonColor,
+                minWidth = 40.dp,
+                minHeight = 40.dp,
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Outlined.Keyboard_double_arrow_up,
                     contentDescription = stringResource(R.string.logs_go_top),
                     modifier = Modifier.size(20.dp),
+                    tint = scrollIconColor,
                 )
             }
         }
 
-        SmallFloatingActionButton(
+        FloatingActionButton(
             onClick = {
                 scope.launch {
                     val end = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
@@ -677,11 +669,15 @@ private fun LogScrollButtons(
                 }
             },
             modifier = Modifier.size(40.dp),
+            containerColor = scrollButtonColor,
+            minWidth = 40.dp,
+            minHeight = 40.dp,
         ) {
             Icon(
                 imageVector = MaterialSymbols.Outlined.Keyboard_double_arrow_down,
                 contentDescription = stringResource(R.string.logs_go_bottom),
                 modifier = Modifier.size(20.dp),
+                tint = scrollIconColor,
             )
         }
     }
@@ -768,13 +764,13 @@ private fun RunLogCard(entry: RunLogEntry, modifier: Modifier = Modifier) {
                             text = it,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MiuixTheme.colorScheme.primary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                     entry.time?.let {
-                        Text(it, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(it, fontSize = 11.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                     }
                 }
                 if (isLong) {
@@ -787,7 +783,7 @@ private fun RunLogCard(entry: RunLogEntry, modifier: Modifier = Modifier) {
                             contentDescription = stringResource(
                                 if (expanded) R.string.logs_collapse else R.string.logs_expand
                             ),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier
                                 .size(20.dp)
                                 .rotate(chevronRotation),
@@ -803,7 +799,7 @@ private fun RunLogCard(entry: RunLogEntry, modifier: Modifier = Modifier) {
                             text = if (isLong) head else entry.message,
                             fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MiuixTheme.colorScheme.onSurfaceContainer,
                         )
                         if (isLong) {
                             AnimatedVisibility(
@@ -815,7 +811,7 @@ private fun RunLogCard(entry: RunLogEntry, modifier: Modifier = Modifier) {
                                     text = rest,
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = MiuixTheme.colorScheme.onSurfaceContainer,
                                 )
                             }
                         }
@@ -848,7 +844,7 @@ private fun CrashSectionCard(section: CrashSection, modifier: Modifier = Modifie
                             text = section.title,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f),
                         )
                     } else {
@@ -864,7 +860,7 @@ private fun CrashSectionCard(section: CrashSection, modifier: Modifier = Modifie
                                 contentDescription = stringResource(
                                     if (expanded) R.string.logs_collapse else R.string.logs_expand
                                 ),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 modifier = Modifier
                                     .size(20.dp)
                                     .rotate(chevronRotation),
@@ -880,7 +876,7 @@ private fun CrashSectionCard(section: CrashSection, modifier: Modifier = Modifie
                         text = if (isLong) head else section.body,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MiuixTheme.colorScheme.onSurfaceContainer,
                     )
                     if (isLong) {
                         AnimatedVisibility(
@@ -892,7 +888,7 @@ private fun CrashSectionCard(section: CrashSection, modifier: Modifier = Modifie
                                 text = rest,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 12.sp,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = MiuixTheme.colorScheme.onSurfaceContainer,
                             )
                         }
                     }
@@ -910,7 +906,7 @@ private fun LogsEmpty(text: String, modifier: Modifier = Modifier) {
             .padding(top = 64.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = text, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
     }
 }
 

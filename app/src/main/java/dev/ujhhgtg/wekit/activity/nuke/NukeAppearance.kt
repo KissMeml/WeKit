@@ -70,7 +70,7 @@ fun NukeAppearancePage(onBack: (Offset) -> Unit) {
     val localizedContext by rememberUpdatedState(LocalWeKitLocalizedContext.current)
     val scope = rememberCoroutineScope()
     val engineLabels = mapOf(
-        SettingsUiEngine.MATERIAL3 to "Material 3",
+        SettingsUiEngine.MIUIX to "MiUIX",
         SettingsUiEngine.NUKE to "Nuke",
     )
     val themeLabels = mapOf(

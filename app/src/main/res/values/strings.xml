@@ -684,6 +684,12 @@
     <string name="feature_fabricate_chat_history_message_description">Create fake chat history and generate card message XML</string>
     <string name="feature_fake_voice_duration_name">Fake voice duration</string>
     <string name="feature_fake_voice_duration_description">Preset the duration of disguised voice display</string>
+    <string name="feature_custom_unread_count_name">Custom unread count</string>
+    <string name="feature_custom_unread_count_description">Set a custom unread count for the "Mark as unread" conversation menu item</string>
+    <string name="feature_show_hidden_emojis_name">Show hidden emoji</string>
+    <string name="feature_show_hidden_emojis_description">Show the legacy emoji that WeChat hides from its emoji panel</string>
+    <string name="feature_hide_qr_card_text_name">Hide QR card text</string>
+    <string name="feature_hide_qr_card_text_description">Hide the nickname and ID text on my QR code card</string>
     <string name="feature_floating_chat_footer_name">Floating input box</string>
     <string name="feature_floating_chat_footer_description">Change the chat input box to a floating card form, with rounded corners, shadow and side margins</string>
     <string name="feature_floating_chat_header_name">floating title bar</string>
@@ -988,6 +994,11 @@
     <string name="feature_hide_module_from_app_list_description">Prevent WeChat from querying module installation status without affecting module functionality (experimental)</string>
     <string name="feature_link_external_app_jump_name">Open links with system apps</string>
     <string name="feature_link_external_app_jump_description">A dialog box is displayed when opening a link or card link, which can be opened directly using the system open method.\nIf you want to jump to a third-party application, you must first enable "Open supported web links in this application" in the corresponding application settings.</string>
+    <string name="feature_open_links_in_system_browser_name">System browser</string>
+    <string name="feature_open_links_in_system_browser_description">A tribute to the classic "Screw your built-in browser" module: links are opened with the system browser (as a Custom Tab) instead of WeChat\'s built-in WebView. WeChat\'s own domains still open inside WeChat.</string>
+    <string name="feature_format_share_code_messages_name">Format share codes</string>
+    <string name="feature_format_share_code_messages_description">Reformat share codes (e.g. Taobao passwords) shared from other apps into a readable title with the raw link</string>
+    <string name="chat_share_code_parse_failed">Failed to parse</string>
     <string name="feature_auto_like_sports_rank_name">Automatically like sports rankings</string>
     <string name="feature_auto_like_sports_rank_description">Automatically like eligible friends after receiving a new WeChat Sports ranking</string>
     <string name="feature_modify_sports_step_count_name">Modify WeChat Sports step count</string>
@@ -1854,6 +1865,8 @@
     <string name="chat_placeholder_insert_hint">Tap to insert a placeholder:</string>
     <string name="chat_fake_voice_duration_millis">Voice duration (milliseconds)</string>
     <string name="chat_fake_voice_duration_invalid">Invalid duration format</string>
+    <string name="chat_custom_unread_count_value">Unread count</string>
+    <string name="chat_custom_unread_count_invalid">Please enter a positive integer</string>
     <string name="chat_hide_avatar_incoming">Hide the other person’s avatar in private chats</string>
     <string name="chat_hide_avatar_incoming_description">Hide the other person’s avatar in private chats only</string>
     <string name="chat_hide_avatar_outgoing">Hide avatars on sent messages</string>
